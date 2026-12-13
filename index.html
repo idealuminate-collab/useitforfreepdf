@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UseItForFreePDF — Interactive PDF Editor</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="M9 15l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">UseItForFreePDF</span>
+            <span class="brand-subtitle">- by Shree</span>
+          </div>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="file-actions">
+          <button id="btn-open" class="btn btn-ghost" title="Open PDF (Ctrl+O)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>Open</span>
+          </button>
+          <button id="btn-new" class="btn btn-ghost" title="Create Blank PDF">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+            <span>New</span>
+          </button>
+          <button id="btn-merge" class="btn btn-ghost" title="Append / Merge another PDF" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="8" height="10" rx="1"/>
+              <rect x="13" y="11" width="8" height="10" rx="1"/>
+              <path d="M7 17v2a2 2 0 0 0 2 2h2"/>
+            </svg>
+            <span>Merge</span>
+          </button>
+        </div>
+
+        <div class="doc-meta" id="doc-meta" hidden>
+          <span class="doc-name" id="doc-name" title="Click to rename output file">document.pdf</span>
+          <span class="doc-pages-badge" id="doc-pages-badge">0 pages</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="history-controls">
+          <button id="btn-undo" class="btn-icon" title="Undo (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 14 4 9 9 4"/>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+            </svg>
+          </button>
+          <button id="btn-redo" class="btn-icon" title="Redo (Ctrl+Y)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 14 20 9 15 4"/>
+              <path d="M4 20v-7a4 4 0 0 1 4-4h12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="zoom-controls">
+          <button id="btn-zoom-out" class="btn-icon" title="Zoom Out (-)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </button>
+          <select id="zoom-select" class="zoom-select" title="Zoom level" disabled>
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1">100%</option>
+            <option value="1.25" selected>125%</option>
+            <option value="1.5">150%</option>
+            <option value="2">200%</option>
+            <option value="fit">Fit Width</option>
+          </select>
+          <button id="btn-zoom-in" class="btn-icon" title="Zoom In (+)" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="page-nav">
+          <button id="btn-prev-page" class="btn-icon" title="Previous Page" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <span class="page-indicator">
+            <input id="page-input" type="number" min="1" value="1" disabled aria-label="Current page" />
+            <span>/</span>
+            <span id="page-total">0</span>
+          </span>
+          <button id="btn-next-page" class="btn-icon" title="Next Page" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-toggle-sidebar" class="btn-icon" title="Toggle Page Thumbnails">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+          </svg>
+        </button>
+        <button id="btn-export" class="btn btn-primary" title="Export & Download PDF (Ctrl+S)" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Export PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Context Properties Ribbon -->
+    <div id="properties-bar" class="properties-bar" hidden>
+      <div class="prop-group" id="prop-shape-group" hidden>
+        <label class="prop-label">Shape</label>
+        <div class="segmented" id="shape-kind-group">
+          <button class="seg-btn active" data-shape="rect" title="Rectangle">Rect</button>
+          <button class="seg-btn" data-shape="ellipse" title="Ellipse">Circle</button>
+          <button class="seg-btn" data-shape="line" title="Line">Line</button>
+          <button class="seg-btn" data-shape="arrow" title="Arrow">Arrow</button>
+        </div>
+      </div>
+
+      <div class="prop-group" id="prop-font-group" hidden>
+        <label class="prop-label" for="prop-font-family">Font</label>
+        <select id="prop-font-family" class="prop-select">
+          <option value="Helvetica">Helvetica (Sans)</option>
+          <option value="TimesRoman">Times New Roman (Serif)</option>
+          <option value="Courier">Courier (Mono)</option>
+        </select>
+        <input id="prop-font-size" type="number" min="6" max="144" value="16" class="prop-num" title="Font Size (pt)" />
+        <button id="prop-bold" class="btn-icon prop-toggle" title="Bold"><b>B</b></button>
+        <button id="prop-italic" class="btn-icon prop-toggle" title="Italic"><i>I</i></button>
+      </div>
+
+      <div class="prop-group" id="prop-color-group" hidden>
+        <label class="prop-label" id="prop-color-label">Color</label>
+        <div class="swatch-row" id="color-swatches">
+          <button class="swatch" data-color="#111827" style="background:#111827" title="Charcoal"></button>
+          <button class="swatch" data-color="#dc2626" style="background:#dc2626" title="Red"></button>
+          <button class="swatch" data-color="#2563eb" style="background:#2563eb" title="Blue"></button>
+          <button class="swatch" data-color="#16a34a" style="background:#16a34a" title="Green"></button>
+          <button class="swatch" data-color="#facc15" style="background:#facc15" title="Yellow"></button>
+          <button class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+        </div>
+        <input id="prop-color" type="color" value="#111827" class="prop-color-picker" title="Custom color" />
+      </div>
+
+      <div class="prop-group" id="prop-fill-group" hidden>
+        <label class="prop-label" for="prop-fill-enabled">Fill</label>
+        <label class="checkbox-pill">
+          <input id="prop-fill-enabled" type="checkbox" />
+          <span>Filled</span>
+        </label>
+        <input id="prop-fill-color" type="color" value="#ffffff" class="prop-color-picker" title="Fill color" />
+      </div>
+
+      <div class="prop-group" id="prop-stroke-group" hidden>
+        <label class="prop-label" for="prop-stroke-width">Stroke</label>
+        <input id="prop-stroke-width" type="range" min="1" max="16" value="3" class="prop-range" />
+        <span id="prop-stroke-val" class="prop-val">3px</span>
+      </div>
+
+      <div class="prop-group" id="prop-opacity-group" hidden>
+        <label class="prop-label" for="prop-opacity">Opacity</label>
+        <input id="prop-opacity" type="range" min="10" max="100" value="100" class="prop-range" />
+        <span id="prop-opacity-val" class="prop-val">100%</span>
+      </div>
+
+      <div class="prop-group prop-actions-right" id="prop-selection-actions" hidden>
+        <button id="btn-duplicate-ann" class="btn btn-sm btn-ghost" title="Duplicate (Ctrl+D)">Duplicate</button>
+        <button id="btn-delete-ann" class="btn btn-sm btn-danger-ghost" title="Delete (Del)">Delete</button>
+      </div>
+    </div>
+
+    <!-- Main Body -->
+    <div class="workspace-body">
+      <!-- Left Tool Rail -->
+      <aside class="tool-rail" aria-label="Editing Tools">
+        <button class="tool-btn active" data-tool="select" title="Select & Move (V)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/>
+          </svg>
+          <span>Select</span>
+        </button>
+        <button class="tool-btn" data-tool="text" title="Add Text (T)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 7 4 4 20 4 20 7"/>
+            <line x1="9" y1="20" x2="15" y2="20"/>
+            <line x1="12" y1="4" x2="12" y2="20"/>
+          </svg>
+          <span>Text</span>
+        </button>
+        <button class="tool-btn" data-tool="whiteout" title="Whiteout / Cover (W)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.8 2.4c.8-.8 2-.8 2.8 0l5 5c.8.8.8 2 0 2.8L11.8 20"/>
+            <path d="M6 12l6 6"/>
+          </svg>
+          <span>Whiteout</span>
+        </button>
+        <button class="tool-btn" data-tool="highlight" title="Highlight (H)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l-6 6v3h9l3-3"/>
+            <path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
+          </svg>
+          <span>Highlight</span>
+        </button>
+        <button class="tool-btn" data-tool="draw" title="Freehand Draw (D)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            <path d="M2 2l7.586 7.586"/>
+          </svg>
+          <span>Draw</span>
+        </button>
+        <button class="tool-btn" data-tool="shape" title="Shapes (S)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="12" height="12" rx="1"/>
+            <circle cx="15.5" cy="15.5" r="5.5"/>
+          </svg>
+          <span>Shapes</span>
+        </button>
+        <button class="tool-btn" data-tool="signature" title="Signature (G)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 19c2-4 4-8 6-8s1 6 3 6 3-5 5-5 2 4 4 4"/>
+            <line x1="3" y1="21" x2="21" y2="21"/>
+          </svg>
+          <span>Sign</span>
+        </button>
+        <button class="tool-btn" data-tool="image" title="Insert Image (I)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Image</span>
+        </button>
+      </aside>
+
+      <!-- Page Thumbnails Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <span>Pages</span>
+          <button id="btn-insert-blank" class="btn btn-xs btn-ghost" title="Insert Blank Page" disabled>+ Blank</button>
+        </div>
+        <div id="thumbnails-list" class="thumbnails-list">
+          <div class="sidebar-empty">No document loaded</div>
+        </div>
+      </aside>
+
+      <!-- Main PDF Viewport -->
+      <main id="viewport" class="viewport">
+        <!-- Empty / Welcome State -->
+        <div id="welcome-screen" class="welcome-screen">
+          <div class="welcome-card" id="drop-zone">
+            <div class="welcome-icon">
+              <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <path d="M12 18v-6"/>
+                <path d="M9 15l3-3 3 3"/>
+              </svg>
+            </div>
+            <h1>Edit PDFs directly in your browser</h1>
+            <p>100% private &amp; client-side — your files never leave your device.</p>
+            <div class="welcome-actions">
+              <button id="btn-welcome-open" class="btn btn-primary btn-lg">Choose PDF File</button>
+              <button id="btn-welcome-blank" class="btn btn-secondary btn-lg">Create Blank PDF</button>
+            </div>
+            <p class="welcome-hint">Or drag &amp; drop a <code>.pdf</code> file anywhere here</p>
+            <div class="feature-pills">
+              <span>Add &amp; Style Text</span>
+              <span>Whiteout &amp; Highlight</span>
+              <span>Draw &amp; Shapes</span>
+              <span>Signatures &amp; Images</span>
+              <span>Rotate, Reorder &amp; Merge</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rendered Pages Container -->
+        <div id="pages-container" class="pages-container" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="input-pdf-file" type="file" accept="application/pdf,.pdf" hidden />
+  <input id="input-merge-file" type="file" accept="application/pdf,.pdf" hidden />
+  <input id="input-image-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg" hidden />
+  <input id="input-sig-image" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden />
+
+  <!-- Signature Modal -->
+  <div id="signature-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sig-modal-title">
+      <div class="modal-header">
+        <h2 id="sig-modal-title">Add Signature</h2>
+        <button id="btn-close-sig-modal" class="btn-icon" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-sig-tab="draw">Draw</button>
+        <button class="modal-tab" data-sig-tab="type">Type</button>
+        <button class="modal-tab" data-sig-tab="upload">Upload</button>
+      </div>
+      <div class="modal-body">
+        <!-- Draw Tab -->
+        <div id="sig-tab-draw" class="sig-pane active">
+          <div class="sig-pad-toolbar">
+            <span>Ink color:</span>
+            <button class="swatch active" data-sig-color="#111827" style="background:#111827" title="Black"></button>
+            <button class="swatch" data-sig-color="#1d4ed8" style="background:#1d4ed8" title="Blue"></button>
+            <button class="swatch" data-sig-color="#b91c1c" style="background:#b91c1c" title="Red"></button>
+            <button id="btn-clear-sig-pad" class="btn btn-xs btn-ghost" style="margin-left:auto">Clear</button>
+          </div>
+          <canvas id="sig-draw-canvas" width="520" height="180" class="sig-canvas"></canvas>
+        </div>
+
+        <!-- Type Tab -->
+        <div id="sig-tab-type" class="sig-pane" hidden>
+          <input id="sig-type-input" type="text" class="sig-text-input" placeholder="Type your full name..." maxlength="48" />
+          <div class="sig-font-choices">
+            <button class="sig-font-opt active" data-sig-font="italic 42px Georgia, serif">
+              <span style="font: italic 28px Georgia, serif">Signature</span>
+            </button>
+            <button class="sig-font-opt" data-sig-font="italic 42px 'Brush Script MT', 'Segoe Script', cursive">
+              <span style="font: italic 28px 'Brush Script MT', 'Segoe Script', cursive">Signature</span>
+            </button>
+            <button class="sig-font-opt" data-sig-font="600 36px 'Courier New', monospace">
+              <span style="font: 600 24px 'Courier New', monospace">Signature</span>
+            </button>
+          </div>
+          <canvas id="sig-type-preview" width="520" height="130" class="sig-canvas"></canvas>
+        </div>
+
+        <!-- Upload Tab -->
+        <div id="sig-tab-upload" class="sig-pane" hidden>
+          <div class="sig-upload-box">
+            <button id="btn-pick-sig-image" class="btn btn-secondary">Choose Signature Image (PNG/JPG)</button>
+            <img id="sig-upload-preview" alt="Signature preview" hidden />
+          </div>
+        </div>
+
+        <!-- Saved Signatures -->
+        <div id="saved-sigs-section" class="saved-sigs-section" hidden>
+          <div class="saved-sigs-title">Saved Signatures (click to place)</div>
+          <div id="saved-sigs-list" class="saved-sigs-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-sig" class="btn btn-ghost">Cancel</button>
+        <button id="btn-use-sig" class="btn btn-primary">Use Signature</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Vendor Libraries -->
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/pdf-lib.min.js"></script>
+
+  <!-- App Scripts -->
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
