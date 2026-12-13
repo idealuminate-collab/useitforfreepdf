@@ -39,6 +39,7 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(('127.0.0.1', PORT), StudioHandler) as httpd:
+    with socketserver.TCPServer(('0.0.0.0', PORT), StudioHandler) as httpd:
         print(f'UseItForFreePDF serving at http://127.0.0.1:{PORT}/', flush=True)
         httpd.serve_forever()
+        
